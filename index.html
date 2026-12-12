@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#073f32">
+  <title>STOCK MARKET</title>
+  <style>
+    :root{--green:#0b684d;--deep:#073f32;--lime:#e5f4ec;--ink:#142018;--muted:#65736a}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f8f5;color:var(--ink)}header{background:linear-gradient(120deg,#00251f,#0b684d);color:white;padding:18px;display:flex;justify-content:space-between;align-items:center}.wrap{max-width:900px;margin:auto;padding:16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stat{background:white;border:1px solid #dce7df;border-radius:14px;padding:14px}.stat b{display:block;color:var(--green);font-size:24px}.toolbar{display:flex;gap:8px;margin:12px 0}.toolbar input{flex:1;padding:12px;border:1px solid #bdccc2;border-radius:12px}button{border:0;border-radius:10px;padding:11px 14px;background:var(--green);color:white;font-weight:bold}.list{display:grid;gap:8px}.product{background:white;border:1px solid #dce7df;border-radius:12px;padding:12px;display:grid;grid-template-columns:1fr auto}.product small{color:var(--muted)}.modal{display:none;position:fixed;inset:0;background:#001b0dcc;align-items:center;justify-content:center}.modal.show{display:flex}.sheet{background:white;border-radius:16px;padding:18px;width:min(520px,calc(100% - 24px))}.field{display:grid;gap:6px;margin:10px 0}.field input{padding:11px;border:1px solid #bdccc2;border-radius:8px}.actions{display:flex;gap:8px}.actions button{flex:1}@media(max-width:540px){.stats{grid-template-columns:1fr}.toolbar{flex-direction:column}}
+  </style>
+</head>
+<body>
+<header><strong>STOCK MARKET</strong><button id="add">+</button></header>
+<main class="wrap">
+  <div class="stats">
+    <div class="stat"><b id="count">0</b><small>Articles</small></div>
+    <div class="stat"><b id="units">0</b><small>Unités</small></div>
+    <div class="stat"><b id="alerts">0</b><small>Stock faible</small></div>
+  </div>
+  <div class="toolbar"><input id="search" placeholder="Rechercher un produit..."><button id="export">Exporter</button></div>
+  <div class="list" id="list"></div>
+</main>
+<div class="modal" id="modal"><div class="sheet"><h2>Produit</h2><div class="field"><label>Nom</label><input id="name"></div><div class="field"><label>Quantité</label><input id="qty" type="number" min="0"></div><div class="field"><label>Seuil minimum</label><input id="min" type="number" min="0"></div><div class="field"><label>Prix de vente (FCFA)</label><input id="price" type="number" min="0"></div><div class="actions"><button id="cancel">Annuler</button><button id="save">Enregistrer</button></div></div></div>
+<script>
+const KEY='stock-market-app';let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}let edit=-1;const $=id=>document.getElementById(id);function fmt(n){return Number(n||0).toLocaleString('fr-FR')}function save(){localStorage.setItem(KEY,JSON.stringify(items));render()}function render(){const q=$('search').value.toLowerCase();const list=items.filter(p=>p.name.toLowerCase().includes(q));$('count').textContent=fmt(items.length);$('units').textContent=fmt(items.reduce((n,p)=>n+Number(p.qty||0),0));$('alerts').textContent=fmt(items.filter(p=>Number(p.qty)<=Number(p.min||0)).length);$('list').innerHTML=list.length?list.map((p,i)=>`<article class="product" data-i="${items.indexOf(p)}"><div><strong>${p.name}</strong><br><small>Stock minimum: ${fmt(p.min)} • PV: ${fmt(p.price)} FCFA</small></div><div><b>${fmt(p.qty)}</b></div></article>`).join(''):'<div class="stat">Aucun produit</div>';document.querySelectorAll('.product').forEach(el=>el.onclick=()=>openEdit(+el.dataset.i))}function openEdit(i){edit=i;const p=i>=0?items[i]:{name:'',qty:0,min:0,price:0};$('name').value=p.name;$('qty').value=p.qty;$('min').value=p.min;$('price').value=p.price;$('modal').classList.add('show')}function close(){ $('modal').classList.remove('show') }$('add').onclick=()=>openEdit(-1);$('cancel').onclick=close;$('save').onclick=()=>{const p={name:$('name').value.trim(),qty:+$('qty').value||0,min:+$('min').value||0,price:+$('price').value||0};if(!p.name)return alert('Saisissez le nom du produit');if(edit>=0)items[edit]=p;else items.push(p);close();save()};$('search').oninput=render;$('export').onclick=()=>{const blob=new Blob([JSON.stringify({items},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stock-market-sauvegarde.json';a.click();URL.revokeObjectURL(a.href)};render();
+</script>
+</body>
+</html>

@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "StockMaster"
+rootProject.name = "StockMarket"
 include(":app")

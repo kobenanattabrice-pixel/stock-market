@@ -1,4 +1,4 @@
-name: Build STOCK MASTER APK
+name: Build STOCK MARKET APK
 
 on:
   push:
@@ -34,10 +34,13 @@ jobs:
         working-directory: android
         run: gradle --no-daemon :app:assembleDebug
 
+      - name: Name APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/stock-market.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: stock-master-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: stock-market-android-apk
+          path: android/app/build/outputs/apk/debug/stock-market.apk
           if-no-files-found: error
           retention-days: 7

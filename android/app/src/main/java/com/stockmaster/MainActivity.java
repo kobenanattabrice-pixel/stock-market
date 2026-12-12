@@ -1,6 +1,7 @@
 package com.stockmaster;
 
 import android.Manifest;
+import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -13,17 +14,17 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
-import androidx.activity.ComponentActivity;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
-public final class MainActivity extends ComponentActivity {
+public final class MainActivity extends Activity {
     private static final int CAMERA_PERMISSION_REQUEST = 20;
+    private static final int FILE_PICKER_REQUEST = 21;
+    private static final int EXPORT_PICKER_REQUEST = 22;
     private static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final String CAMERA_RESOURCE = PermissionRequest.RESOURCE_VIDEO_CAPTURE;
 
@@ -31,51 +32,10 @@ public final class MainActivity extends ComponentActivity {
     private PermissionRequest pendingCameraRequest;
     private ValueCallback<Uri[]> fileChooserCallback;
     private String pendingExport;
-    private ActivityResultLauncher<Intent> filePicker;
-    private ActivityResultLauncher<Intent> exportPicker;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        filePicker = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(), result -> {
-                    if (fileChooserCallback == null) return;
-                    Uri[] selected = null;
-                    Intent data = result.getData();
-                    if (result.getResultCode() == RESULT_OK && data != null) {
-                        if (data.getClipData() != null) {
-                            int count = data.getClipData().getItemCount();
-                            selected = new Uri[count];
-                            for (int i = 0; i < count; i++) {
-                                selected[i] = data.getClipData().getItemAt(i).getUri();
-                            }
-                        } else if (data.getData() != null) {
-                            selected = new Uri[]{data.getData()};
-                        }
-                    }
-                    fileChooserCallback.onReceiveValue(selected);
-                    fileChooserCallback = null;
-                });
-
-        exportPicker = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(), result -> {
-                    Uri destination = result.getResultCode() == RESULT_OK && result.getData() != null
-                            ? result.getData().getData() : null;
-                    if (destination == null || pendingExport == null) {
-                        pendingExport = null;
-                        return;
-                    }
-                    try (OutputStream output = getContentResolver().openOutputStream(destination)) {
-                        if (output == null) throw new IllegalStateException("Unable to open export file");
-                        output.write(pendingExport.getBytes(StandardCharsets.UTF_8));
-                        Toast.makeText(this, "Sauvegarde exportée", Toast.LENGTH_SHORT).show();
-                    } catch (Exception error) {
-                        Toast.makeText(this, "Impossible d’exporter la sauvegarde", Toast.LENGTH_LONG).show();
-                    } finally {
-                        pendingExport = null;
-                    }
-                });
 
         WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
@@ -126,7 +86,7 @@ public final class MainActivity extends ComponentActivity {
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("application/json");
-                filePicker.launch(intent);
+                startActivityForResult(intent, FILE_PICKER_REQUEST);
                 return true;
             }
 
@@ -137,6 +97,44 @@ public final class MainActivity extends ComponentActivity {
         });
         setContentView(webView);
         webView.loadUrl("https://" + ASSET_HOST + "/assets/index.html");
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == FILE_PICKER_REQUEST) {
+            if (fileChooserCallback == null) return;
+            Uri[] selected = null;
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int count = data.getClipData().getItemCount();
+                    selected = new Uri[count];
+                    for (int i = 0; i < count; i++) {
+                        selected[i] = data.getClipData().getItemAt(i).getUri();
+                    }
+                } else if (data.getData() != null) {
+                    selected = new Uri[]{data.getData()};
+                }
+            }
+            fileChooserCallback.onReceiveValue(selected);
+            fileChooserCallback = null;
+            return;
+        }
+        if (requestCode != EXPORT_PICKER_REQUEST) return;
+        Uri destination = resultCode == RESULT_OK && data != null ? data.getData() : null;
+        if (destination == null || pendingExport == null) {
+            pendingExport = null;
+            return;
+        }
+        try (OutputStream output = getContentResolver().openOutputStream(destination)) {
+            if (output == null) throw new IOException("Unable to open export file");
+            output.write(pendingExport.getBytes(StandardCharsets.UTF_8));
+            Toast.makeText(this, "Fichier exporté", Toast.LENGTH_SHORT).show();
+        } catch (IOException error) {
+            Toast.makeText(this, "Impossible d’exporter le fichier", Toast.LENGTH_LONG).show();
+        } finally {
+            pendingExport = null;
+        }
     }
 
     private void grantCameraPermission(PermissionRequest request) {
@@ -192,7 +190,7 @@ public final class MainActivity extends ComponentActivity {
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType(mimeType.split(";", 2)[0]);
                 intent.putExtra(Intent.EXTRA_TITLE, fileName);
-                exportPicker.launch(intent);
+                startActivityForResult(intent, EXPORT_PICKER_REQUEST);
             });
         }
     }

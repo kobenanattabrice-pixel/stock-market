@@ -62,7 +62,10 @@ public final class MainActivity extends ComponentActivity {
                 new ActivityResultContracts.StartActivityForResult(), result -> {
                     Uri destination = result.getResultCode() == RESULT_OK && result.getData() != null
                             ? result.getData().getData() : null;
-                    if (destination == null || pendingExport == null) return;
+                    if (destination == null || pendingExport == null) {
+                        pendingExport = null;
+                        return;
+                    }
                     try (OutputStream output = getContentResolver().openOutputStream(destination)) {
                         if (output == null) throw new IllegalStateException("Unable to open export file");
                         output.write(pendingExport.getBytes(StandardCharsets.UTF_8));
@@ -109,7 +112,7 @@ public final class MainActivity extends ComponentActivity {
                                 + "URL.createObjectURL=b=>{const u=create(b);blobs.set(u,b);return u};"
                                 + "document.addEventListener('click',e=>{const a=e.target.closest('a[download]');"
                                 + "if(!a||!blobs.has(a.href))return;e.preventDefault();const b=blobs.get(a.href);"
-                                + "blobs.delete(a.href);b.text().then(t=>StockMaster.saveJson(t))"
+                                + "blobs.delete(a.href);b.text().then(t=>StockMaster.saveFile(t,a.download,b.type||'application/octet-stream'))"
                                 + ".catch(()=>alert('Impossible d’exporter la sauvegarde'))},true)})()",
                         null);
             }
@@ -182,13 +185,13 @@ public final class MainActivity extends ComponentActivity {
 
     private final class StockMasterBridge {
         @android.webkit.JavascriptInterface
-        public void saveJson(String content) {
+        public void saveFile(String content, String fileName, String mimeType) {
             runOnUiThread(() -> {
                 pendingExport = content;
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("application/json");
-                intent.putExtra(Intent.EXTRA_TITLE, "stock-master-sauvegarde.json");
+                intent.setType(mimeType.split(";", 2)[0]);
+                intent.putExtra(Intent.EXTRA_TITLE, fileName);
                 exportPicker.launch(intent);
             });
         }

@@ -85,7 +85,10 @@ public final class MainActivity extends Activity {
                 fileChooserCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("application/json");
+                String[] acceptTypes = params.getAcceptTypes();
+                boolean imagePicker = acceptTypes != null && Arrays.asList(acceptTypes).stream()
+                        .anyMatch(type -> type.startsWith("image/"));
+                intent.setType(imagePicker ? "image/*" : "*/*");
                 startActivityForResult(intent, FILE_PICKER_REQUEST);
                 return true;
             }

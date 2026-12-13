@@ -12,6 +12,7 @@ synchronisent pas automatiquement entre appareils.
 
 - Recherche et filtres du catalogue
 - Ajout et modification des produits
+- Image locale ou URL pour chaque produit
 - Suivi des stocks, des alertes et des dates limites
 - Scanner de codes-barres
 - Import et export de sauvegardes JSON

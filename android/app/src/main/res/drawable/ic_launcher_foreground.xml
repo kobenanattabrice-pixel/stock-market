@@ -3,24 +3,27 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Golden shopping trolley -->
+    <!-- Golden apple on the selected dark-green background -->
     <path
         android:fillColor="#E6BD54"
-        android:pathData="M17,22 L27,22 L36,67 C37,72 41,75 46,75 L79,75 C83,75 86,73 88,69 L98,43 L33,43 L30,32 L22,32 Z" />
+        android:strokeColor="#FFE58A"
+        android:strokeWidth="1.8"
+        android:pathData="M54,39 C43,29 27,31 21,46 C13,67 29,94 45,94 C50,94 53,90 58,90 C64,90 67,94 73,94 C89,94 99,68 91,47 C85,31 67,29 54,39 Z" />
+    <!-- Leaf -->
     <path
-        android:fillColor="#073F32"
-        android:pathData="M42,49 L51,49 L51,66 L42,66 Z M57,49 L66,49 L66,66 L57,66 Z M72,49 L81,49 L81,66 L72,66 Z" />
+        android:fillColor="#59A95B"
+        android:strokeColor="#F5D66A"
+        android:strokeWidth="1.8"
+        android:pathData="M55,31 C53,18 62,9 76,8 C72,22 65,29 55,31 Z" />
+    <!-- Leaf stem -->
     <path
         android:fillColor="#E6BD54"
-        android:pathData="M45,77 L80,77 L80,82 L45,82 Z" />
+        android:pathData="M53,34 C55,28 59,23 64,19 L66,21 C61,26 58,30 57,35 Z" />
+    <!-- Soft highlight -->
     <path
-        android:fillColor="#E6BD54"
-        android:pathData="M45,86 A5,5 0,1 0,45 96 A5,5 0,1 0,45 86 Z M80,86 A5,5 0,1 0,80 96 A5,5 0,1 0,80 86 Z" />
-    <!-- Stacked stock boxes -->
-    <path
-        android:fillColor="#E6BD54"
-        android:pathData="M48,10 L65,10 L65,28 L48,28 Z M68,16 L84,16 L84,34 L68,34 Z" />
-    <path
-        android:fillColor="#073F32"
-        android:pathData="M55,10 L58,10 L58,28 L55,28 Z M75,16 L78,16 L78,34 L75,34 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#FFF0A6"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:pathData="M36,51 C40,43 47,40 53,42" />
 </vector>

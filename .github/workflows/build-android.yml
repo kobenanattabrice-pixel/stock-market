@@ -1,0 +1,46 @@
+name: Build STOCK MARKET APK
+
+on:
+  push:
+    branches:
+      - build/stock-master-android-apk
+    paths:
+      - 'android/**'
+      - 'index.html'
+      - '.github/workflows/build-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        working-directory: android
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Name APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/stock-market.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: stock-market-android-apk
+          path: android/app/build/outputs/apk/debug/stock-market.apk
+          if-no-files-found: error
+          retention-days: 7
